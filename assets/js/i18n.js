@@ -6,7 +6,7 @@ var I18N = {
   ar: {
     dir: "rtl",
     /* header + nav */
-    "app.title": "منظومة إدارة العينات",
+    "app.title": "نظام إدارة العينات للمعامل",
     "app.sub": "إدارة العينات في الموقع والمختبر",
     "lang.other": "English",
     "mode.toNight": "ليلي",
@@ -44,7 +44,7 @@ var I18N = {
     "c.details": "التفاصيل",
 
     /* home */
-    "home.coverTitle": "منظومة إدارة العينات",
+    "home.coverTitle": "نظام إدارة العينات للمعامل",
     "home.coverEn": "Sample Management System — Site & Laboratory",
     "home.coverSub": "تسجيل العينة في الموقع برقم تلقائي وباركود، ومتابعتها خطوة بخطوة حتى التقرير.",
     "home.chip1": "رقم عينة تلقائي",
@@ -247,7 +247,7 @@ var I18N = {
 
   en: {
     dir: "ltr",
-    "app.title": "Sample Management System",
+    "app.title": "Lab Samples Management System",
     "app.sub": "Samples on site and in the laboratory",
     "lang.other": "العربية",
     "mode.toNight": "Night",
