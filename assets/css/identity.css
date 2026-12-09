@@ -16,11 +16,11 @@
 html:root{
   --navy:#ffffff; --navy2:#f4f6f8; --navy3:#eef1f4;
   --acc:#0F766E; --acc2:#0B5F58; --accSoft:#EAF4F2; --accLine:#CFE6E2;
-  --bg:#F6F7F9; --card:#FFFFFF; --soft:#F4F6F8;
-  --line:#E7EAEE; --line2:#EFF1F4;
-  --txt:#111111; --txt2:#4A4F55; --mut:#6B7280;
-  --inbg:#FFFFFF; --inbd:#D5D8DC; --intext:#111111;
-  --green:#16A34A; --greenSoft:#E7F6EE; --greenTxt:#15803D;
+  --bg:#F1F1EC; --card:#FAFAF6; --soft:#EDEDE8;
+  --line:#E3E2DA; --line2:#EAE9E2;
+  --txt:#1D2024; --txt2:#4A4F55; --mut:#646A6F;
+  --inbg:#FDFDFA; --inbd:#D2D1C8; --intext:#1D2024;
+  --green:#16A34A; --greenSoft:#E7F6EE; --greenTxt:#166534;
   --orange:#EA7D24; --orangeSoft:#FFEDD5; --orangeTxt:#C2410C;
   --red:#DC2626; --redSoft:#FDEEEE; --redTxt:#B91C1C;
   --amber:#D97706; --amberSoft:#FEF3C7; --amberTxt:#B45309;
@@ -30,17 +30,17 @@ html:root{
   --sideW:240px; --headH:56px;
 }
 html.dark:root{
-  --navy:#1b2430; --navy2:#222c39; --navy3:#222c39;
-  --bg:#121821; --card:#1B2430; --soft:#212b37;
-  --line:#33404f; --line2:#3a4757;
-  --txt:#F1F5F9; --txt2:#CBD5E1; --mut:#94A3B8;
-  --inbg:#18212c; --inbd:#46566a; --intext:#F1F5F9;
-  --acc:#2DD4BF; --acc2:#5EEAD4; --accSoft:#16302e; --accLine:#1f4a45;
-  --blueSoft:#16302e; --blueTxt:#5EEAD4;
-  --greenSoft:#12301f; --greenTxt:#4ADE80;
-  --redSoft:#341618; --redTxt:#FCA5A5;
-  --amberSoft:#33270f; --amberTxt:#FCD34D;
-  --orangeSoft:#33200f; --orangeTxt:#FDBA74;
+  --navy:#20242a; --navy2:#262b31; --navy3:#262b31;
+  --bg:#15181B; --card:#1E2226; --soft:#252A2F;
+  --line:#333940; --line2:#3B4148;
+  --txt:#DCE0E3; --txt2:#B3B9BE; --mut:#8B9197;
+  --inbg:#1B1F23; --inbd:#414850; --intext:#DCE0E3;
+  --acc:#0F7C73; --acc2:#78CFC4; --accSoft:#1B2E2C; --accLine:#2C4A46;
+  --blueSoft:#1B2E2C; --blueTxt:#78CFC4;
+  --greenSoft:#182B20; --greenTxt:#6FCE8E;
+  --redSoft:#2E1B1D; --redTxt:#E9A0A0;
+  --amberSoft:#2C2415; --amberTxt:#E0C071;
+  --orangeSoft:#2E2216; --orangeTxt:#E2AE85;
 }
 
 /* ---------- base type ---------- */
@@ -411,3 +411,24 @@ html[data-sun="on"] .nav-item.on{background:#E3F0EE;color:#0B5F58}
 /* card header serial: near-black primary text */
 .sc-no{color:var(--txt)!important;font-weight:700;font-size:16px;letter-spacing:0}
 .scard .sc-top .sc-sub{color:var(--mut)}
+
+/* ---------- home cover: a quiet panel, not a bright block ---------- */
+.cover{
+  background:var(--soft); color:var(--txt);
+  border:1px solid var(--line); border-inline-start:3px solid var(--accLine);
+  border-radius:14px; box-shadow:none; padding:20px 22px;
+}
+.cover::after{display:none}
+.cover .cvr-t{font-size:20px;font-weight:700;color:var(--txt);line-height:1.4}
+.cover .cvr-e{font-size:11.5px;opacity:1;color:var(--mut);letter-spacing:.01em}
+.cover .cvr-s{font-size:12.5px;opacity:1;color:var(--txt2);line-height:1.75}
+.cover .cvr-chips span{background:var(--card);border:1px solid var(--line);color:var(--txt2);font-weight:600}
+html[data-sun="on"] .cover{background:#fff;border-color:#D5D8DC;border-inline-start-color:#0B5F58}
+@media(max-width:600px){.cover{padding:16px 15px}.cover .cvr-t{font-size:17px}}
+
+/* text on a tinted surface needs the lighter accent in the night theme */
+html.dark .uAv,html.dark .chip.b,html.dark .chip.st-chip.b{color:var(--acc2)}
+/* the sidebar footer note: readable in both themes */
+.side .side-foot{background:transparent;color:var(--mut);padding:10px 16px 0;line-height:1.7}
+html.dark .nav-item.on{color:var(--acc2)}
+html.dark .nav-item.on .cnt{color:var(--acc2)}

@@ -79,7 +79,7 @@ PAGES.settings = {
       '<div class="sep"></div>' +
       '<div class="row" style="justify-content:space-between;align-items:center;gap:12px">' +
       '<div><div class="muted" style="font-weight:800">' + esc(t("set.preview")) + '</div>' +
-      '<div id="stPrev" style="font-size:19px;font-weight:800;color:var(--navy);direction:ltr;letter-spacing:.5px">—</div>' +
+      '<div id="stPrev" style="font-size:19px;font-weight:800;color:var(--txt);direction:ltr;letter-spacing:.5px">—</div>' +
       '<div class="muted" id="stPrevHint" style="margin-top:2px">' + esc(t("set.previewNext")) + "</div></div>" +
       '<div class="pill-row" id="stPrevAll"></div>' +
       "</div></div>";
@@ -106,6 +106,11 @@ PAGES.settings = {
       '<button type="button" class="swatch' + (DB.ui.theme === "blue" ? " on" : "") + '" data-theme-v="blue"><i style="background:#1e3a5f"></i>' + esc(t("set.themeBlue")) + "</button>" +
       '<button type="button" class="swatch' + (DB.ui.theme === "teal" ? " on" : "") + '" data-theme-v="teal"><i style="background:#0f766e"></i>' + esc(t("set.themeTeal")) + "</button>" +
       '<button type="button" class="swatch' + (DB.ui.theme === "graphite" ? " on" : "") + '" data-theme-v="graphite"><i style="background:#374151"></i>' + esc(t("set.themeGraphite")) + "</button>" +
+      "</div></div>" +
+      '<div class="f"><label>' + esc(t("set.mode")) + '</label><div class="swatches" id="stMode">' +
+      '<button type="button" class="swatch' + (DB.ui.mode === "auto" ? " on" : "") + '" data-mode-v="auto"><i style="background:linear-gradient(90deg,#1e3a5f 50%,#111 50%)"></i>' + esc(t("set.modeAuto")) + "</button>" +
+      '<button type="button" class="swatch' + (DB.ui.mode === "light" ? " on" : "") + '" data-mode-v="light"><i style="background:#FAFAF6"></i>' + esc(t("set.modeLight")) + "</button>" +
+      '<button type="button" class="swatch' + (DB.ui.mode === "dark" ? " on" : "") + '" data-mode-v="dark"><i style="background:#1E2226"></i>' + esc(t("set.modeDark")) + "</button>" +
       "</div></div></div>";
 
     /* ---------- data ---------- */
@@ -300,6 +305,15 @@ PAGES.settings = {
         DB.ui.theme = b.getAttribute("data-theme-v");
         saveDB(); applyChrome();
         $$("[data-theme-v]", view).forEach(function (o) { o.classList.toggle("on", o === b); });
+      };
+    });
+
+    $$("[data-mode-v]", view).forEach(function (b) {
+      b.onclick = function () {
+        DB.ui.mode = b.getAttribute("data-mode-v");
+        DB.ui.modeMigrated = true;
+        saveDB(); applyChrome();
+        $$("[data-mode-v]", view).forEach(function (o) { o.classList.toggle("on", o === b); });
       };
     });
 

@@ -135,7 +135,17 @@ function mergeLab(l) {
   if (typeof out.resetYear !== "boolean") out.resetYear = false;
   return out;
 }
-function defaultUI() { return { theme: "blue", lang: "ar", mode: "light" }; }
+function defaultUI() { return { theme: "blue", lang: "ar", mode: "auto" }; }
+/* mode is "auto" (follow the device), "light" or "dark" (his own choice, remembered) */
+function prefersDark() {
+  try { return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); }
+  catch (e) { return false; }
+}
+function effMode() {
+  var m = DB && DB.ui ? DB.ui.mode : "auto";
+  if (m === "light" || m === "dark") return m;
+  return prefersDark() ? "dark" : "light";
+}
 
 function loadDB() {
   var raw = null;
@@ -204,6 +214,12 @@ function loadDB() {
       ]
     };
     DB = { labs: [first], activeLabId: first.id, samples: (data && data.samples) || [], ui: defaultUI() };
+  }
+  /* one-time: installs that never chose a mode move to "auto" so a night device opens dark */
+  if (!DB.ui.modeMigrated) {
+    if (DB.ui.mode !== "dark") DB.ui.mode = "auto";
+    DB.ui.modeMigrated = true;
+    try { saveDB(); } catch (e) {}
   }
   /* samples always know their lab */
   DB.samples.forEach(function (s) { if (!s.labId) s.labId = DB.labs[0].id; });
@@ -645,6 +661,9 @@ function confirmDlg(title, msg, okLabel, onOk, danger) {
 /* ---------------- print ---------------- */
 function toggleSun() {
   DB.ui.sun = !DB.ui.sun;
+  /* sunlight mode is a bright layer: switching it on also leaves the night theme,
+     so the button never leaves the page in a state it does not describe */
+  if (DB.ui.sun) { DB.ui.mode = "light"; DB.ui.modeMigrated = true; }
   saveDB();
   applyChrome();
 }
@@ -712,7 +731,7 @@ function applyChrome() {
   document.documentElement.setAttribute("dir", LANG === "en" ? "ltr" : "rtl");
   document.documentElement.setAttribute("lang", LANG);
   document.documentElement.setAttribute("data-theme", ui.theme || "blue");
-  document.documentElement.classList.toggle("dark", ui.mode === "dark");
+  document.documentElement.classList.toggle("dark", effMode() === "dark");
   document.documentElement.setAttribute("data-sun", ui.sun ? "on" : "off");
   var sunB = document.getElementById("btnSun"), sunL = document.getElementById("lblSun");
   if (sunL) sunL.textContent = ui.sun ? t("sun.on") : t("sun.off");
@@ -728,7 +747,7 @@ function applyChrome() {
   $("#hdrTitle").textContent = title || t("app.title");
   $("#hdrSub").textContent = t("app.sub");
   $("#lblLang").textContent = t("lang.other");
-  $("#lblMode").textContent = ui.mode === "dark" ? t("mode.toDay") : t("mode.toNight");
+  $("#lblMode").textContent = effMode() === "dark" ? t("mode.toDay") : t("mode.toNight");
   var cu = CURUSER();
   var lblUser = $("#lblUser"), av = $("#uAvatar"), btnU = $("#btnUser");
   if (lblUser) lblUser.textContent = cu.name || roleName(cu.role);
@@ -742,7 +761,7 @@ function applyChrome() {
   }
   var bb = $("#btnBell");
   if (bb) bb.setAttribute("title", t("nf.title"));
-  $("#icoMode").innerHTML = ui.mode === "dark"
+  $("#icoMode").innerHTML = effMode() === "dark"
     ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>'
     : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
   var logo = $("#hdrLogo");

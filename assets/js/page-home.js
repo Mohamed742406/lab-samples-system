@@ -121,6 +121,6 @@ function quickCard(route, icon, title, sub) {
   return '<button class="card" data-go="' + route + '" style="text-align:start;cursor:pointer;margin:0;display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line)">' +
     '<span class="ic" style="width:34px;height:34px;border-radius:10px;background:var(--accSoft);display:grid;place-items:center;flex:0 0 auto">' +
     '<span style="display:block;width:17px;height:17px;color:var(--acc2)">' + icon + "</span></span>" +
-    '<span style="min-width:0"><b style="display:block;font-size:13.5px;color:var(--navy)">' + esc(title) + "</b>" +
+    '<span style="min-width:0"><b style="display:block;font-size:13.5px;color:var(--txt)">' + esc(title) + "</b>" +
     '<span style="display:block;font-size:11.5px;color:var(--mut);line-height:1.75;margin-top:2px">' + esc(sub) + "</span></span></button>";
 }

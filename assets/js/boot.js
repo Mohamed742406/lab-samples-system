@@ -17,10 +17,20 @@
   renderRoute();
   };
   $("#btnMode").onclick = function () {
-    DB.ui.mode = DB.ui.mode === "dark" ? "light" : "dark";
+    /* the night button always changes the page: sunlight mode is cleared first */
+    if (DB.ui.sun) DB.ui.sun = false;
+    DB.ui.mode = effMode() === "dark" ? "light" : "dark";
+    DB.ui.modeMigrated = true;
     saveDB();
     applyChrome();
   };
+  /* while the mode is "auto", follow the device when it switches day/night */
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onScheme = function () { if (!DB.ui.mode || DB.ui.mode === "auto") applyChrome(); };
+    if (mq.addEventListener) mq.addEventListener("change", onScheme);
+    else if (mq.addListener) mq.addListener(onScheme);
+  }
   $("#btnTheme").onclick = function () {
     var order = ["blue", "teal", "graphite"];
     var i = order.indexOf(DB.ui.theme);
