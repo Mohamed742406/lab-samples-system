@@ -216,6 +216,7 @@ function loadDB() {
     DB = { labs: [first], activeLabId: first.id, samples: (data && data.samples) || [], ui: defaultUI() };
   }
   /* one-time: installs that never chose a mode move to "auto" so a night device opens dark */
+  if (DB.ui.theme !== "navy") DB.ui.theme = "blue";
   if (!DB.ui.modeMigrated) {
     if (DB.ui.mode !== "dark") DB.ui.mode = "auto";
     DB.ui.modeMigrated = true;

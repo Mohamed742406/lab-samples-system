@@ -103,9 +103,8 @@ PAGES.settings = {
     /* ---------- appearance ---------- */
     html += '<div class="card"><div class="card-h"><div class="ic">' + IC.gear + "</div><h2>" + esc(t("set.appearance")) + "</h2></div>" +
       '<div class="f"><label>' + esc(t("set.theme")) + '</label><div class="swatches" id="stTheme">' +
-      '<button type="button" class="swatch' + (DB.ui.theme === "blue" ? " on" : "") + '" data-theme-v="blue"><i style="background:#1e3a5f"></i>' + esc(t("set.themeBlue")) + "</button>" +
-      '<button type="button" class="swatch' + (DB.ui.theme === "teal" ? " on" : "") + '" data-theme-v="teal"><i style="background:#0f766e"></i>' + esc(t("set.themeTeal")) + "</button>" +
-      '<button type="button" class="swatch' + (DB.ui.theme === "graphite" ? " on" : "") + '" data-theme-v="graphite"><i style="background:#374151"></i>' + esc(t("set.themeGraphite")) + "</button>" +
+      '<button type="button" class="swatch' + (DB.ui.theme !== "navy" ? " on" : "") + '" data-theme-v="blue"><i style="background:linear-gradient(135deg,#F1F1EC 55%,#0F766E 55%)"></i>' + esc(t("set.themeLight")) + "</button>" +
+      '<button type="button" class="swatch' + (DB.ui.theme === "navy" ? " on" : "") + '" data-theme-v="navy"><i style="background:linear-gradient(135deg,#1E3A5F 55%,#EDF0F4 55%)"></i>' + esc(t("set.themeNavy")) + "</button>" +
       "</div></div>" +
       '<div class="f"><label>' + esc(t("set.mode")) + '</label><div class="swatches" id="stMode">' +
       '<button type="button" class="swatch' + (DB.ui.mode === "auto" ? " on" : "") + '" data-mode-v="auto"><i style="background:linear-gradient(90deg,#1e3a5f 50%,#111 50%)"></i>' + esc(t("set.modeAuto")) + "</button>" +

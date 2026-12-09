@@ -29,6 +29,15 @@ html:root{
   --sh:none; --sh2:0 10px 28px rgba(15,23,42,.14);
   --sideW:240px; --headH:56px;
 }
+/* ---------- second appearance option: navy chrome ---------- */
+html[data-theme="navy"]:root{
+  --bg:#EDF0F4; --card:#FFFFFF; --soft:#F3F5F8;
+  --line:#DFE3E9; --line2:#E8EBF0;
+  --txt:#1B2430; --txt2:#44505F; --mut:#65707E;
+  --inbg:#FFFFFF; --inbd:#C9D1DB; --intext:#1B2430;
+  --acc:#1E3A5F; --acc2:#16304F; --accSoft:#E7EEF7; --accLine:#BFD0E4;
+  --blueTxt:#1E3A5F; --blueSoft:#E7EEF7;
+}
 html.dark:root{
   --navy:#20242a; --navy2:#262b31; --navy3:#262b31;
   --bg:#15181B; --card:#1E2226; --soft:#252A2F;
@@ -41,6 +50,14 @@ html.dark:root{
   --redSoft:#2E1B1D; --redTxt:#E9A0A0;
   --amberSoft:#2C2415; --amberTxt:#E0C071;
   --orangeSoft:#2E2216; --orangeTxt:#E2AE85;
+}
+html.dark[data-theme="navy"]:root{
+  --bg:#141A24; --card:#1B2330; --soft:#222B38;
+  --line:#2F3A49; --line2:#384453;
+  --txt:#DEE3E9; --txt2:#B4BCC6; --mut:#8A94A1;
+  --inbg:#18202B; --inbd:#3B4757; --intext:#DEE3E9;
+  --acc:#2C4F7C; --acc2:#8FB3DA; --accSoft:#1D2A3A; --accLine:#2E4055;
+  --blueTxt:#8FB3DA; --blueSoft:#1D2A3A;
 }
 
 /* ---------- base type ---------- */
@@ -247,7 +264,7 @@ html.dark .phead h1{color:var(--txt)}
 /* ============================================================
    sunlight mode — read outdoors, never rely on colour alone
    ============================================================ */
-html[data-sun="on"]:root{
+html[data-sun="on"]:root,html[data-sun="on"].dark:root,html[data-sun="on"][data-theme="navy"]:root,html[data-sun="on"].dark[data-theme="navy"]:root{
   --bg:#FFFFFF; --card:#FFFFFF; --soft:#F4F6F8;
   --line:#D5D8DC; --line2:#D5D8DC;
   --txt:#111111; --txt2:#4A4F55; --mut:#4A4F55;
@@ -432,3 +449,56 @@ html.dark .uAv,html.dark .chip.b,html.dark .chip.st-chip.b{color:var(--acc2)}
 .side .side-foot{background:transparent;color:var(--mut);padding:10px 16px 0;line-height:1.7}
 html.dark .nav-item.on{color:var(--acc2)}
 html.dark .nav-item.on .cnt{color:var(--acc2)}
+
+/* ---------- navy chrome: dark top bar + dark sidebar, light content ---------- */
+html[data-theme="navy"]:not([data-sun="on"]) .hdr{
+  background:#1E3A5F; color:#fff; border-bottom:1px solid #16304F; box-shadow:none;
+}
+html.dark[data-theme="navy"]:not([data-sun="on"]) .hdr{background:#182231;border-bottom-color:#243144}
+html[data-theme="navy"]:not([data-sun="on"]) .hdr .ttl b{color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .hdr .ttl span{color:rgba(255,255,255,.7)}
+html[data-theme="navy"]:not([data-sun="on"]) .hdr .crumb span,
+html[data-theme="navy"]:not([data-sun="on"]) .hdr .crumb i{color:rgba(255,255,255,.62)}
+html[data-theme="navy"]:not([data-sun="on"]) .hdr .crumb b{color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .hbtn{color:rgba(255,255,255,.86);border-color:transparent}
+html[data-theme="navy"]:not([data-sun="on"]) .hbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .hdr .logo{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+html[data-theme="navy"]:not([data-sun="on"]) .hdr .logo svg{stroke:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .uAv{background:rgba(255,255,255,.16);color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .sunbtn{border-color:rgba(255,255,255,.28);color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .sunbtn.on{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);color:#fff}
+
+html[data-theme="navy"]:not([data-sun="on"]) .side{
+  background:#1E3A5F; border-inline-end:1px solid #16304F;
+}
+html.dark[data-theme="navy"]:not([data-sun="on"]) .side{background:#182231;border-inline-end-color:#243144}
+html[data-theme="navy"]:not([data-sun="on"]) .side .labpick{border-bottom-color:rgba(255,255,255,.16)}
+html[data-theme="navy"]:not([data-sun="on"]) .side .labpick .lp-l{color:rgba(255,255,255,.62)}
+html[data-theme="navy"]:not([data-sun="on"]) .side .grp{color:rgba(255,255,255,.52)}
+html[data-theme="navy"]:not([data-sun="on"]) .nav-item{color:rgba(255,255,255,.84)}
+html[data-theme="navy"]:not([data-sun="on"]) .nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .nav-item.on{background:rgba(255,255,255,.16);color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .nav-item.on::before{background:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .nav-item .cnt{
+  background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#fff;
+}
+html[data-theme="navy"]:not([data-sun="on"]) .whoami{border-color:rgba(255,255,255,.22);color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .whoami:hover{background:rgba(255,255,255,.1)}
+html[data-theme="navy"]:not([data-sun="on"]) .whoami .uTx b{color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .whoami .uTx small{color:rgba(255,255,255,.66)}
+html[data-theme="navy"]:not([data-sun="on"]) .whoami>svg{color:rgba(255,255,255,.62)}
+html[data-theme="navy"]:not([data-sun="on"]) .side .side-foot{
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.82);
+  border-radius:8px;margin:12px 12px 0;padding:9px 11px;
+}
+/* primary buttons and the active filter pill take the navy */
+html[data-theme="navy"]:not([data-sun="on"]) .btn{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .btn:hover{background:#16304F;border-color:#16304F}
+html[data-theme="navy"]:not([data-sun="on"]) .btn.ghost{background:#fff;border-color:#CBD3DD;color:#1E3A5F}
+html[data-theme="navy"]:not([data-sun="on"]) .btn.ghost:hover{background:#F3F5F8;color:#16304F}
+html.dark[data-theme="navy"]:not([data-sun="on"]) .btn.ghost{background:transparent;border-color:#3B4757;color:#B4BCC6}
+html[data-theme="navy"]:not([data-sun="on"]) .tabs-mini button{border-color:#D6DCE4;background:#fff;color:#44505F}
+html[data-theme="navy"]:not([data-sun="on"]) .tabs-mini button.on{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
+html.dark[data-theme="navy"]:not([data-sun="on"]) .tabs-mini button{background:transparent;border-color:#3B4757;color:#B4BCC6}
+html.dark[data-theme="navy"]:not([data-sun="on"]) .tabs-mini button.on{background:#2C4F7C;border-color:#2C4F7C;color:#fff}
+html[data-theme="navy"]:not([data-sun="on"]) .seg button.on{color:#1E3A5F;border-color:#BFD0E4;background:#fff}
