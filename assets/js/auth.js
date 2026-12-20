@@ -25,9 +25,15 @@
   function email() { var a = get(); return String((a && a.e) || "").toLowerCase(); }
   function signedIn() { var a = get(); return !!(a && a.rt); }
   function saveAuth(a) {
-    put({ rt: a.refreshToken || a.refresh_token || "", e: String(a.email || email() || "").toLowerCase() });
+    var prev = get() || {};
+    put({
+      rt: a.refreshToken || a.refresh_token || "",
+      e: String(a.email || prev.e || "").toLowerCase(),
+      n: a.name !== undefined ? String(a.name || "") : (prev.n || "")
+    });
     _tok = null;
   }
+  function name() { var a = get(); return String((a && a.n) || ""); }
   function token() {
     if (_tok && _tok.exp > Date.now() + 60000) return Promise.resolve(_tok.t);
     var a = get();
@@ -76,8 +82,8 @@
       });
     }).then(function (res) {
       if (!res || !res.user) return null; /* redirect started */
-      saveAuth({ refreshToken: res.user.refreshToken, email: res.user.email });
-      return { email: String(res.user.email || "").toLowerCase() };
+      saveAuth({ refreshToken: res.user.refreshToken, email: res.user.email, name: res.user.displayName || "" });
+      return { email: String(res.user.email || "").toLowerCase(), name: res.user.displayName || "" };
     });
   }
   /* coming back from the Google redirect */
@@ -91,7 +97,7 @@
       return window.firebase.auth().getRedirectResult();
     }).then(function (r) {
       try { localStorage.removeItem("lss_g_redir"); } catch (e) {}
-      if (r && r.user) { saveAuth({ refreshToken: r.user.refreshToken, email: r.user.email }); return { email: String(r.user.email || "").toLowerCase() }; }
+      if (r && r.user) { saveAuth({ refreshToken: r.user.refreshToken, email: r.user.email, name: r.user.displayName || "" }); return { email: String(r.user.email || "").toLowerCase(), name: r.user.displayName || "" }; }
       return null;
     }).catch(function () { try { localStorage.removeItem("lss_g_redir"); } catch (e) {} return null; });
   }
@@ -101,7 +107,7 @@
     try { if (window.firebase && window.firebase.auth) window.firebase.auth().signOut(); } catch (e) {}
   }
   window.LSSAuth = {
-    cfg: C, configured: C.configured, email: email, signedIn: signedIn, token: token,
+    cfg: C, configured: C.configured, email: email, name: name, signedIn: signedIn, token: token,
     signInGoogle: signInGoogle, signOut: signOut, finishRedirect: finishRedirect
   };
 })();

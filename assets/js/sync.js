@@ -59,6 +59,19 @@
       });
     });
   }
+  function queryAt(parent, q) {
+    return A().token().then(function (t) {
+      var base = FS + "/v1/projects/" + PROJ + "/databases/(default)/documents";
+      var u = base + (parent ? "/" + parent : "") + ":runQuery";
+      return fetch(u, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" },
+        body: JSON.stringify(q)
+      }).then(function (r) {
+        return r.text().then(function (tx) { var j = null; try { j = JSON.parse(tx); } catch (e) {} return { status: r.status, j: j }; });
+      });
+    });
+  }
   function mask(fields) { return fields.map(function (f) { return "updateMask.fieldPaths=" + f; }).join("&"); }
   function labPath() { var m = me(); return "sampleLabs/" + encodeURIComponent(m ? m.labId : ""); }
   function collPath(c) { return labPath() + "/" + c; }
@@ -71,20 +84,31 @@
       if (r.status === 404) return null;
       if (r.status !== 200) throw new Error("http " + r.status);
       var f = (r.j && r.j.fields) || {};
-      return { labId: sv(f.labId), userId: sv(f.userId), name: sv(f.name), email: e };
+      return { labId: sv(f.labId), userId: sv(f.userId), name: sv(f.name), role: sv(f.role), email: e };
     });
   }
-  function linkMember(mail, userId, name) {
-    var e = String(mail || "").toLowerCase().trim();
-    if (!e || !signedIn() || !me()) return Promise.resolve("skip");
-    return api("PATCH", "sampleUsers/" + encodeURIComponent(e), mask(["labId", "userId", "name", "upd"]), {
+  function writeMember(mail, labId, role, userId, name, invite) {
+    return api("PATCH", "sampleUsers/" + encodeURIComponent(mail), mask(["labId", "role", "userId", "name", "invite", "upd"]), {
       fields: {
-        labId: { stringValue: me().labId }, userId: { stringValue: userId || "" },
-        name: { stringValue: name || "" }, upd: { integerValue: String(Date.now()) }
+        labId: { stringValue: labId }, role: { stringValue: role || "" },
+        userId: { stringValue: userId || "" }, name: { stringValue: name || "" },
+        invite: { stringValue: invite || "" }, upd: { integerValue: String(Date.now()) }
       }
     }).then(function (r) {
-      if (r.status !== 200) throw new Error("link " + r.status);
+      if (r.status !== 200) throw new Error("member " + r.status);
       return "ok";
+    });
+  }
+  function linkMember(mail, userId, name, role) {
+    var e = String(mail || "").toLowerCase().trim();
+    if (!e || !signedIn() || !me()) return Promise.resolve("skip");
+    return writeMember(e, me().labId, role || "", userId, name, "");
+  }
+  function removeMember(mail) {
+    var e = String(mail || "").toLowerCase().trim();
+    if (!e || !signedIn() || !me() || e === email()) return Promise.resolve("skip");
+    return api("DELETE", "sampleUsers/" + encodeURIComponent(e)).then(function (r) {
+      return r.status === 200 || r.status === 404 ? "ok" : "fail";
     });
   }
 
@@ -304,10 +328,19 @@
       DB.labs.push(lab);
     }
     DB.activeLabId = lab.id;
-    var u = null;
-    lab.users.forEach(function (x) { if (x.id === m.userId) u = x; });
-    if (!u) lab.users.forEach(function (x) { if (x.email && String(x.email).toLowerCase() === email()) u = x; });
-    if (u) { lab.curUser = u.id; if (!u.email) u.email = email(); }
+    var u = null, mail = email();
+    lab.users.forEach(function (x) { if (m.userId && x.id === m.userId) u = x; });
+    if (!u) lab.users.forEach(function (x) { if (x.email && String(x.email).toLowerCase() === mail) u = x; });
+    if (!u && m.role) {
+      /* joined with an invite: the membership carries the role until the manager's list arrives */
+      u = { id: m.userId || ("g:" + mail), name: m.name || mail, role: m.role, mat: "", active: true, email: mail };
+      lab.users.push(u);
+    }
+    if (u) {
+      lab.curUser = u.id;
+      if (!u.email) u.email = mail;
+      if (m.role && u.role !== m.role) u.role = m.role;
+    }
     return lab;
   }
   function afterLoad() {
@@ -360,8 +393,10 @@
             applying = false;
             refreshUI();
           }
-          var L2 = localItems();
-          return push(L2, b, knownAtStart).then(function (res) {
+          return reconcileMembers().then(function () {
+            var L2 = localItems();
+            return push(L2, b, knownAtStart);
+          }).then(function (res) {
             setS({ status: "ok", last: Date.now(), err: "", pending: pendingCount(b, localItems()) });
             if (res.more) setTimeout(function () { cycle("more"); }, 1500);
             return res.n;
@@ -425,6 +460,152 @@
     el.title = "الحساب والمزامنة";
   }
 
+  /* ---------- memberships: who belongs to this workspace ---------- */
+  function reconcileMembers() {
+    if (!window.can || !window.can("users") || !me()) return Promise.resolve();
+    var q = {
+      structuredQuery: {
+        from: [{ collectionId: "sampleUsers" }],
+        where: { fieldFilter: { field: { fieldPath: "labId" }, op: "EQUAL", value: { stringValue: me().labId } } },
+        limit: 200
+      }
+    };
+    return queryAt("", q).then(function (r) {
+      if (r.status !== 200) return;
+      var lab = LAB(), changed = false;
+      (r.j || []).forEach(function (x) {
+        var d = x && x.document;
+        if (!d) return;
+        var f = d.fields || {}, mail = decodeURIComponent(d.name.split("/").pop());
+        var role = sv(f.role), uid = sv(f.userId), nm = sv(f.name);
+        if (!role) return;
+        var u = null;
+        lab.users.forEach(function (y) { if ((uid && y.id === uid) || (y.email && String(y.email).toLowerCase() === mail)) u = y; });
+        if (!u) {
+          lab.users.push({ id: uid || ("g:" + mail), name: nm || mail, role: role, mat: "", active: true, email: mail });
+          changed = true;
+        } else {
+          if (u.role !== role) { u.role = role; changed = true; }
+          if (!u.email) { u.email = mail; changed = true; }
+          if (!u.name && nm) { u.name = nm; changed = true; }
+        }
+      });
+      if (changed) {
+        applying = true; try { saveDB(); } catch (e) {} applying = false;
+      }
+    }).catch(function () {});
+  }
+
+  /* ---------- workspaces ---------- */
+  var ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function inviteCode() {
+    var a = new Uint8Array(6), out = "";
+    try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (var i = 0; i < 6; i++) a[i] = Math.floor(Math.random() * 256); }
+    for (var j = 0; j < 6; j++) out += ALPHA[a[j] % ALPHA.length];
+    return out;
+  }
+  /* a device that creates or joins a workspace keeps only the workspaces that hold samples */
+  function dropEmptyLabs(keepId) {
+    DB.labs = DB.labs.filter(function (l) {
+      if (l.id === keepId) return true;
+      return DB.samples.some(function (s) { return s.labId === l.id; });
+    });
+    if (!DB.labs.some(function (l) { return l.id === keepId; })) {
+      var d = defaultLab(); d.id = keepId; DB.labs.push(d);
+    }
+    DB.activeLabId = keepId;
+  }
+  function createWorkspace(o) {
+    var e = email();
+    if (!e) return Promise.reject(new Error("not-signed-in"));
+    o = o || {};
+    var lab = defaultLab(o.nameAr || "", o.nameEn || "");
+    if (o.prefix) lab.prefix = String(o.prefix).trim().toUpperCase();
+    lab.users = [{ id: "g:" + e, name: o.nameAr || (A().name ? A().name() : e), role: "admin", mat: "", active: true, email: e }];
+    lab.curUser = lab.users[0].id;
+    DB.labs.push(lab);
+    DB.activeLabId = lab.id;
+    applying = true; try { saveDB(); } catch (x) {} applying = false;
+    return api("PATCH", "sampleLabs/" + encodeURIComponent(lab.id), mask(["owner", "upd"]), {
+      fields: { owner: { stringValue: e }, upd: { integerValue: String(Date.now()) } }
+    }).then(function (r) {
+      if (r.status !== 200) throw new Error("lab " + r.status);
+      return writeMember(e, lab.id, "admin", lab.users[0].id, lab.users[0].name, "");
+    }).then(function () {
+      setMe({ labId: lab.id, userId: lab.users[0].id, email: e, role: "admin", name: lab.users[0].name });
+      saveBase({ lab: lab.id, items: {}, last: 0 });
+      dropEmptyLabs(lab.id);
+      applying = true; try { saveDB(); } catch (x) {} applying = false;
+      return cycle("create");
+    });
+  }
+  function joinWithCode(codeIn) {
+    var e = email();
+    if (!e) return Promise.reject(new Error("not-signed-in"));
+    var c = String(codeIn || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (c.length < 4) return Promise.reject(new Error("bad-code"));
+    return api("GET", "sampleInvites/" + encodeURIComponent(c)).then(function (r) {
+      if (r.status === 404) throw new Error("bad-code");
+      if (r.status !== 200) throw new Error("code " + r.status);
+      var f = (r.j && r.j.fields) || {};
+      var labId = sv(f.labId), role = sv(f.role);
+      if (!labId || !role) throw new Error("bad-code");
+      var nm = A().name ? A().name() : "";
+      return writeMember(e, labId, role, "g:" + e, nm, c).then(function () {
+        setMe({ labId: labId, userId: "g:" + e, email: e, role: role, name: nm });
+        saveBase({ lab: labId, items: {}, last: 0 });
+        return cycle("join").then(function () {
+          dropEmptyLabs(labId);
+          applying = true; try { saveDB(); } catch (x) {} applying = false;
+        });
+      });
+    });
+  }
+  function createInvite(role, label) {
+    var m = me();
+    if (!m) return Promise.reject(new Error("no-member"));
+    var c = inviteCode();
+    var exp = new Date(Date.now() + 7 * 86400000).toISOString();
+    return api("PATCH", "sampleInvites/" + c, mask(["labId", "role", "label", "createdBy", "at", "exp"]), {
+      fields: {
+        labId: { stringValue: m.labId }, role: { stringValue: role },
+        label: { stringValue: label || "" }, createdBy: { stringValue: email() },
+        at: { integerValue: String(Date.now()) }, exp: { timestampValue: exp }
+      }
+    }).then(function (r) {
+      if (r.status !== 200) throw new Error("invite " + r.status);
+      return c;
+    });
+  }
+  function listInvites() {
+    var m = me();
+    if (!m) return Promise.resolve([]);
+    var q = {
+      structuredQuery: {
+        from: [{ collectionId: "sampleInvites" }],
+        where: { fieldFilter: { field: { fieldPath: "labId" }, op: "EQUAL", value: { stringValue: m.labId } } },
+        limit: 100
+      }
+    };
+    return queryAt("", q).then(function (r) {
+      if (r.status !== 200) return [];
+      return (r.j || []).filter(function (x) { return x && x.document; }).map(function (x) {
+        var f = x.document.fields || {};
+        return {
+          code: decodeURIComponent(x.document.name.split("/").pop()),
+          role: sv(f.role), label: sv(f.label),
+          exp: (f.exp && (f.exp.timestampValue || f.exp.stringValue)) || "",
+          at: iv(f.at)
+        };
+      });
+    });
+  }
+  function revokeInvite(c) {
+    return api("DELETE", "sampleInvites/" + encodeURIComponent(c)).then(function (r) {
+      return r.status === 200 || r.status === 404 ? "ok" : "fail";
+    });
+  }
+
   /* ---------- binding a device / creating a lab ---------- */
   function bindDevice() {
     var e = email();
@@ -436,8 +617,8 @@
       fields: { owner: { stringValue: e }, upd: { integerValue: String(Date.now()) } }
     }).then(function (r) {
       if (r.status !== 200) throw new Error("lab " + r.status);
-      setMe({ labId: lab.id, userId: userId, email: e, name: name });
-      return linkMember(e, userId, name);
+      setMe({ labId: lab.id, userId: userId, email: e, name: name, role: (userById(userId) || {}).role || "admin" });
+      return linkMember(e, userId, name, (userById(userId) || {}).role || "admin");
     }).then(function () {
       var u = null;
       lab.users.forEach(function (x) { if (x.id === userId) u = x; });
@@ -473,7 +654,9 @@
   window.LSSSync = {
     state: state, on: on, cycle: function () { return cycle("manual"); },
     afterLoad: afterLoad, locked: locked, touch: touch,
-    linkMember: linkMember, bindDevice: bindDevice, afterReset: afterReset,
+    linkMember: linkMember, removeMember: removeMember, bindDevice: bindDevice, afterReset: afterReset,
+    createWorkspace: createWorkspace, joinWithCode: joinWithCode,
+    createInvite: createInvite, listInvites: listInvites, revokeInvite: revokeInvite,
     whoAmI: whoAmI, me: me, email: email, conflicts: conflicts, clearConf: clearConf,
     _items: localItems, _apply: applyOne, _hsh: hsh, paintBadge: paintBadge
   };

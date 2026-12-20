@@ -81,6 +81,7 @@ PAGES.users = {
         if (!u) return;
         confirmDlg(t("users.delT"), esc(t("users.delConfirm", { name: u.name || roleName(u.role) })), t("c.delete"), function () {
           var lab2 = LAB();
+          if (u.email && window.LSSSync && window.LSSAuth && LSSAuth.signedIn()) LSSSync.removeMember(u.email);
           lab2.users = lab2.users.filter(function (x) { return x.id !== u.id; });
           if (lab2.curUser === u.id) lab2.curUser = lab2.users[0].id;
           saveDB();
@@ -143,7 +144,7 @@ function userForm(id) {
           saveDB();
           /* the email is the Google account that enters with this role */
           if (mail && window.LSSSync && window.LSSAuth && LSSAuth.signedIn()) {
-            LSSSync.linkMember(mail, uid2, name).then(function () { toast(t("acc.linkOk")); }, function () {});
+            LSSSync.linkMember(mail, uid2, name, role).then(function () { toast(t("acc.linkOk")); }, function () {});
           }
           closeModal();
           toast(t("users.saved"));
