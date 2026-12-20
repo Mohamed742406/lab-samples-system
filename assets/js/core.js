@@ -247,6 +247,7 @@ function mySamples() {
   return DB.samples.filter(function (s) { return !s.labId || s.labId === id; });
 }
 function setActiveLab(id) {
+  if (window.LSSSync && LSSSync.locked && LSSSync.locked()) { toast(t("acc.locked"), "err"); return; }
   DB.activeLabId = id;
   saveDB();
   applyChrome();
@@ -369,6 +370,7 @@ function numberTaken(no, exceptId) {
   return mySamples().some(function (s) { return s.id !== exceptId && String(s.no || "").trim().toLowerCase() === k; });
 }
 function setCurUser(id) {
+  if (window.LSSSync && LSSSync.locked && LSSSync.locked()) { toast(t("acc.locked"), "err"); return; }
   LAB().curUser = id;
   saveDB();
   applyChrome();
@@ -787,16 +789,23 @@ function renderSidebar() {
   items.push({ route: "notifs", label: t("nav.notifs"), icon: IC.bell, cnt: unreadCount() });
   if (can("settings")) items.push({ route: "settings", label: t("nav.settings"), icon: IC.gear });
   if (can("users")) items.push({ route: "users", label: t("nav.users"), icon: IC.users });
+  items.push({ route: "account", label: t("nav.account"), icon: IC.lock });
   items.push({ route: "guide", label: t("nav.guide"), icon: IC.book });
   var cur = currentRoute();
   var html = "";
   /* lab switcher */
-  html += '<div class="labpick"><div class="lp-l">' + esc(t("lab.current")) + "</div>" +
-    '<div class="lp-r"><select id="labSel">' +
-    DB.labs.map(function (l) {
-      return '<option value="' + esc(l.id) + '"' + (l.id === DB.activeLabId ? " selected" : "") + ">" + esc(labName(l) || t("lab.unnamed")) + "</option>";
-    }).join("") +
-    "</select></div></div>";
+  if (window.LSSSync && LSSSync.locked && LSSSync.locked()) {
+    /* signed in: the laboratory comes from the account, not from a picker */
+    html += '<div class="labpick"><div class="lp-l">' + esc(t("lab.current")) + "</div>" +
+      '<div class="lp-r"><b style="font-size:13px">' + esc(labName(LAB()) || t("lab.unnamed")) + "</b></div></div>";
+  } else {
+    html += '<div class="labpick"><div class="lp-l">' + esc(t("lab.current")) + "</div>" +
+      '<div class="lp-r"><select id="labSel">' +
+      DB.labs.map(function (l) {
+        return '<option value="' + esc(l.id) + '"' + (l.id === DB.activeLabId ? " selected" : "") + ">" + esc(labName(l) || t("lab.unnamed")) + "</option>";
+      }).join("") +
+      "</select></div></div>";
+  }
   items.forEach(function (it) {
     if (it.grp) { html += '<div class="grp">' + esc(it.grp) + "</div>"; return; }
     html += '<button class="nav-item' + (cur === it.route ? " on" : "") + '" data-go="' + it.route + '">' +

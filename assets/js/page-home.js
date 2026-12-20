@@ -50,6 +50,16 @@ PAGES.home = {
         '<span class="pend-go">' + esc(t("nav.custody")) + "</span></button>";
     }
 
+    /* account strip: the work is on this device only until someone signs in */
+    if (window.LSSAuth && LSSAuth.configured) {
+      var S = window.LSSSync ? LSSSync.state() : { status: "off" };
+      if (!LSSAuth.signedIn()) {
+        html += stripCard(IC.lock, t("acc.deviceOnly"), t("acc.stripSub"), t("acc.signInShort"));
+      } else if (S.err === "no-member") {
+        html += stripCard(IC.warn, t("acc.noMember"), t("acc.noMemberHint"), t("nav.account"));
+      }
+    }
+
     /* quick actions */
     html += '<div class="grid c3" style="margin-bottom:14px">' +
       (can("create") ? quickCard("new", IC.plus, t("home.q1t"), t("home.q1s")) : "") +
@@ -113,6 +123,16 @@ PAGES.home = {
     });
   }
 };
+
+/* one calm strip on the home page: the app works alone until a Google account is linked */
+function stripCard(icon, title, sub, btn) {
+  return '<div class="card" style="display:flex;gap:11px;align-items:center;border:1px solid var(--acc);background:var(--accSoft);margin-bottom:14px;padding:11px 13px">' +
+    '<span style="width:32px;height:32px;border-radius:9px;background:var(--card);display:grid;place-items:center;flex:0 0 auto;color:var(--acc2)">' +
+    '<span style="display:block;width:16px;height:16px">' + icon + "</span></span>" +
+    '<span style="min-width:0;flex:1 1 auto"><b style="display:block;font-size:13px;color:var(--txt)">' + esc(title) + "</b>" +
+    '<span style="display:block;font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:2px">' + esc(sub) + "</span></span>" +
+    '<button class="btn sm" data-go="account" style="flex:0 0 auto;white-space:nowrap">' + esc(btn) + "</button></div>";
+}
 
 function statCard(icon, n, label) {
   return '<div class="stat"><div class="ic">' + icon + '</div><div><div class="n">' + n + '</div><div class="t">' + esc(label) + "</div></div></div>";

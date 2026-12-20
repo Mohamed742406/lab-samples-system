@@ -383,6 +383,7 @@ PAGES.settings = {
     };
     $("#stClearDemo", view).onclick = function () { clearDemoSamples(); PAGES.settings.render($("#view")); };
     $("#stResetAll", view).onclick = function () {
+      if (window.LSSSync && LSSSync.locked && LSSSync.locked()) { toast(t("acc.locked"), "err"); return; }
       confirmDlg(t("set.resetT"), esc(t("set.resetMsg")), t("c.delete"), function () {
         var lang = LANG, mode = DB.ui.mode, theme = DB.ui.theme;
         var fresh = defaultLab();

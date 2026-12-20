@@ -112,6 +112,9 @@ function userForm(id) {
     body:
       '<div class="f" id="ufName"><label>' + esc(t("users.name")) + ' <span class="req">*</span></label>' +
       '<input type="text" id="ufNamei" value="' + esc(u.name) + '" placeholder="' + esc(t("users.namePh")) + '" autocomplete="off"></div>' +
+      '<div class="f" style="margin-top:11px"><label>' + esc(t("acc.email")) + '</label>' +
+      '<input type="text" id="ufEmail" value="' + esc(u.email || "") + '" dir="ltr" autocomplete="off" placeholder="name@gmail.com">' +
+      '<span class="hint">' + esc(t("acc.usersHint")) + "</span></div>" +
       '<div class="grid c2" style="margin-top:11px">' +
       '<div class="f"><label>' + esc(t("users.role")) + '</label><select id="ufRole">' + roleOpts + "</select></div>" +
       '<div class="f" id="ufMat"><label>' + esc(t("users.mat")) + '</label><select id="ufMatS">' + matOpts + "</select></div>" +
@@ -126,15 +129,22 @@ function userForm(id) {
           var name = $("#ufNamei").value.trim();
           var role = $("#ufRole").value;
           if (!name) { $("#ufName").classList.add("err"); toast(t("users.nameErr"), "err"); return; }
-          var lab2 = LAB();
+          var mail = String($("#ufEmail").value || "").trim().toLowerCase();
+          if (mail && !/^\S+@\S+\.\S+$/.test(mail)) { toast(t("acc.emailErr"), "err"); return; }
+          var lab2 = LAB(), uid2 = "";
           if (isNew) {
-            lab2.users.push({ id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, role: role, mat: role === "site" ? $("#ufMatS").value : "", active: $("#ufActive").checked });
+            uid2 = "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+            lab2.users.push({ id: uid2, name: name, role: role, mat: role === "site" ? $("#ufMatS").value : "", active: $("#ufActive").checked, email: mail });
           } else {
             lab2.users.forEach(function (x) {
-              if (x.id === u.id) { x.name = name; x.role = role; x.mat = role === "site" ? $("#ufMatS").value : ""; x.active = $("#ufActive").checked; }
+              if (x.id === u.id) { x.name = name; x.role = role; x.mat = role === "site" ? $("#ufMatS").value : ""; x.active = $("#ufActive").checked; x.email = mail; uid2 = x.id; }
             });
           }
           saveDB();
+          /* the email is the Google account that enters with this role */
+          if (mail && window.LSSSync && window.LSSAuth && LSSAuth.signedIn()) {
+            LSSSync.linkMember(mail, uid2, name).then(function () { toast(t("acc.linkOk")); }, function () {});
+          }
           closeModal();
           toast(t("users.saved"));
           applyChrome();

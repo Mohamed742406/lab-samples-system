@@ -5,6 +5,8 @@
   loadDB();
   LANG = DB.ui.lang === "en" ? "en" : "ar";
   if (DB.ui.sun === undefined || DB.ui.sun === null) DB.ui.sun = defaultSun();
+  /* a signed-in account fixes the laboratory and the user before anything renders */
+  if (window.LSSSync) { try { LSSSync.afterLoad(); } catch (e) {} }
   applyChrome();
 
   /* header buttons */
