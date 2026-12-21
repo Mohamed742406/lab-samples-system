@@ -251,7 +251,7 @@ PAGES.new = {
         wide: true,
         body: '<div class="note blue" style="margin-bottom:12px">' + esc(t("new.savedText")) + "</div>" + card,
         footer: [
-          { label: t("new.printLabel"), cls: "ghost", icon: IC.print, onClick: function () { printLabel(sample); } },
+          { label: t("lbl.print"), cls: "ghost", icon: IC.print, onClick: function () { LBL.printOne(sample); } },
           { label: t("new.printQr"), cls: "ghost", icon: IC.qr, onClick: function () { printQrOnly(sample); } },
           { label: t("new.openRegister"), cls: "ghost", icon: IC.list, onClick: function () { closeModal(); go("register"); } },
           { label: t("new.another"), icon: IC.plus, onClick: function () { closeModal(); PAGES.new.render($("#view")); } }

@@ -104,6 +104,16 @@ function assignNumber(id) {
           toast(t("cu.done"));
           renderSidebar();
           renderRoute();
+          /* the label belongs to the moment the number is given: offer it right away */
+          openModal({
+            title: t("lbl.print"),
+            body: '<div class="note blue" style="margin-bottom:12px">' + IC.warn + "<span>" + esc(t("lbl.afterReceive")) + "</span></div>" +
+              LBL.html(s),
+            footer: [
+              { label: t("c.close"), cls: "ghost", onClick: closeModal },
+              { label: t("lbl.print"), icon: IC.print, onClick: function () { LBL.printOne(s); } }
+            ]
+          });
         }
       }
     ],

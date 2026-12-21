@@ -112,6 +112,7 @@ function defaultLab(nameAr, nameEn) {
     notifs: [],
     numFrom: "receive",
     resetYear: false,
+    labelSize: "58",
   };
 }
 function mergeLab(l) {
@@ -131,6 +132,7 @@ function mergeLab(l) {
   if (!Array.isArray(out.notifs)) out.notifs = [];
   if (!out.tests || typeof out.tests !== "object") out.tests = { C: [], S: [], A: [] };
   ["C", "S", "A"].forEach(function (k) { if (!Array.isArray(out.tests[k])) out.tests[k] = []; });
+  if (out.labelSize !== "80") out.labelSize = "58";
   if (out.numFrom !== "sample") out.numFrom = "receive";
   if (typeof out.resetYear !== "boolean") out.resetYear = false;
   return out;

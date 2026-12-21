@@ -37,6 +37,7 @@ PAGES.register = {
     html += '<div class="card pad0"><div class="card-h" style="padding:13px 16px 10px;margin-bottom:0">' +
       '<div class="ic">' + IC.list + "</div><h2>" + esc(t("reg.title")) + "</h2>" +
       '<div class="r"><span class="chip n" id="rcount"></span>' +
+      '<button class="btn sm ghost" id="rToday">' + IC.print + esc(t("lbl.printToday")) + "</button>" +
       '<button class="btn sm ghost" id="rPrint">' + IC.print + esc(t("reg.printReg")) + "</button></div></div>" +
       '<div id="rtable"></div></div>';
 
@@ -91,7 +92,7 @@ PAGES.register = {
           '<td data-h="' + esc(t("reg.colStatus")) + '">' + statusChip(x) + "</td>" +
           '<td class="acts" data-h="' + esc(t("c.actions")) + '">' +
           '<button class="btn sm ghost" data-card="' + x.id + '">' + IC.eye + esc(t("reg.view")) + "</button> " +
-          '<button class="btn sm ghost" data-print="' + x.id + '">' + IC.print + "</button> " +
+          '<button class="btn sm ghost" data-print="' + x.id + '">' + IC.print + esc(t("lbl.print")) + "</button> " +
           (can("del") ? '<button class="btn sm ghost" data-del="' + x.id + '">' + IC.trash + "</button>" : "") +
           "</td></tr>";
       });
@@ -138,6 +139,7 @@ PAGES.register = {
         draw();
       };
     });
+    $("#rToday", view).onclick = function () { LBL.printToday(); };
     $("#rPrint", view).onclick = function () {
       var rows = filtered();
       if (!rows.length) { toast(t("reg.empty"), "err"); return; }
@@ -198,7 +200,7 @@ PAGES.register = {
       foot.push({ label: t("rp.returnBtn"), cls: "red", icon: IC.reset, onClick: function () { closeModal(); openReturn(s.id); } });
     }
     if (hasReport(s)) foot.push({ label: t("rp.preview"), cls: "ghost", icon: IC.eye, onClick: function () { previewReport(s.id); } });
-    foot.push({ label: t("reg.printCard"), cls: "ghost", icon: IC.print, onClick: function () { printLabel(s); } });
+    foot.push({ label: t("lbl.print"), cls: "ghost", icon: IC.print, onClick: function () { LBL.printOne(s); } });
     foot.push({ label: t("reg.printSheet"), cls: "ghost", icon: IC.sample, onClick: function () { printSheet(s); } });
     foot.push({ label: t("c.close"), cls: "ghost", onClick: closeModal });
     openModal({
@@ -276,32 +278,12 @@ function sampleCardHTML(s) {
 }
 
 /* ---------------- print: label / QR only / A4 sheet / register ---------------- */
-function labelHTML(s, small) {
-  var lab = LAB();
-  var labTitle = LANG === "en" ? (lab.nameEn || lab.nameAr) : (lab.nameAr || lab.nameEn);
-  var lines = [];
-  lines.push("<b>" + esc(t("new.project")) + ":</b> " + esc(s.project || "-"));
-  lines.push("<b>" + esc(t("new.site")) + ":</b> " + esc(s.site || "-"));
-  lines.push("<b>" + esc(t("new.date")) + ":</b> " + iso(s.date) + (s.time ? " " + iso(s.time) : "") +
-    " &nbsp; <b>" + esc(t("new.sampler")) + ":</b> " + esc(s.sampler || "-"));
-  if (s.desc) lines.push("<b>" + esc(t("new.desc")) + ":</b> " + esc(s.desc));
-  var html = '<div class="print-label">' +
-    '<div class="pl-top">' +
-    '<div class="pl-id">' +
-    '<div class="pl-no">' + esc(s.no) + "</div>" +
-    '<div class="pl-type">' + esc(matName(s.mat)) + "</div>" +
-    (labTitle ? '<div class="pl-lab">' + esc(labTitle) + "</div>" : "") +
-    "</div>" +
-    '<div class="pl-qr">' + qrSvg(qrText(s)) + "</div>" +
-    "</div>" +
-    '<div class="pl-l">' + lines.join("<br>") + "</div>" +
-    (small ? "" : '<div class="pl-bc">' + barcodeSvg(s.no, { height: 30, width: 1.5 }) + '<div class="t">' + esc(s.no) + "</div></div>") +
-    "</div>";
-  return html;
-}
+/* the sample label is the thermal blind label (label.js): number, barcode,
+   tests, description/count and the receipt date only — no client, project or site */
+function labelHTML(s, small) { return LBL.html(s); }
 function printLabel(s) {
   if (!s) return;
-  printHTML('<div class="print-label-page">' + labelHTML(s) + "</div>");
+  LBL.printOne(s);
 }
 function printQrOnly(s) {
   if (!s) return;

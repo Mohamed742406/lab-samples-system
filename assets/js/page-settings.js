@@ -100,6 +100,17 @@ PAGES.settings = {
       '<div class="note" style="margin-bottom:11px">' + esc(t("set.fieldsHint")) + "</div>" +
       '<div id="stFields"></div></div>';
 
+    /* ---------- thermal label ---------- */
+    html += '<div class="card"><div class="card-h"><div class="ic">' + IC.print + "</div><h2>" + esc(t("lbl.title")) + "</h2></div>" +
+      '<div class="note blue" style="margin-bottom:12px">' + esc(t("lbl.hint")) + "</div>" +
+      '<div class="grid c2">' +
+      '<div class="f"><label>' + esc(t("lbl.size")) + '</label><select id="stLabelSize" dir="ltr" style="text-align:left">' +
+      '<option value="58"' + (lab.labelSize !== "80" ? " selected" : "") + ">58 mm</option>" +
+      '<option value="80"' + (lab.labelSize === "80" ? " selected" : "") + ">80 mm</option></select>" +
+      '<span class="hint">' + esc(t("lbl.sizeHint")) + "</span></div>" +
+      '<div class="f"><label>&nbsp;</label><button class="btn sm ghost" id="stLabelTest">' + IC.print + esc(t("lbl.test")) + "</button></div>" +
+      "</div></div>";
+
     /* ---------- appearance ---------- */
     html += '<div class="card"><div class="card-h"><div class="ic">' + IC.gear + "</div><h2>" + esc(t("set.appearance")) + "</h2></div>" +
       '<div class="f"><label>' + esc(t("set.theme")) + '</label><div class="swatches" id="stTheme">' +
@@ -324,10 +335,22 @@ PAGES.settings = {
       var cfg = readNumCfg();
       l.prefix = cfg.prefix; l.yearMode = cfg.yearMode; l.seqMode = cfg.seqMode;
       l.pad = cfg.pad; l.sep = cfg.sep; l.letters = cfg.letters;
+      l.labelSize = $("#stLabelSize", view).value === "80" ? "80" : "58";
       saveDB(); applyChrome(); drawPreview();
       toast(t("set.saved"));
     }
     $("#stSave", view).onclick = saveAll;
+
+    $("#stLabelTest", view).onclick = function () {
+      var size = $("#stLabelSize", view).value === "80" ? "80" : "58";
+      var real = sortSamples(mySamples().filter(function (x) { return String(x.no || "").trim(); }))[0];
+      var demo = real || {
+        no: previewNumber("C", todayISO()), mat: "C", date: todayISO(),
+        qty: "3", desc: LANG === "en" ? "150 mm cubes" : "3 مكعبات 150 مم",
+        tests: (testList("C") || []).slice(0, 2).map(function (x) { return x.id; })
+      };
+      LBL.printList([demo], size);
+    };
 
     $("#stDemo", view).onclick = function () {
       $("#stNameAr", view).value = "مختبر تجريبي للاختبارات";
